@@ -22,7 +22,7 @@ Multiple tabs — Python and JSON side by side:
 
 ## Install (recommended for sharing)
 
-Run **`Notepad11-Setup.exe`** — a per-user installer (no admin rights needed) that installs to `%LOCALAPPDATA%\Programs\Notepad11`, adds a **Notepad 11** Start Menu shortcut (optional desktop shortcut), and registers a normal Windows uninstaller. Your settings and session in `%APPDATA%\Notepad11\` are kept when you uninstall.
+Run **`Notepad11-Setup.exe`** — a per-user installer (no admin rights needed) that installs to `%LOCALAPPDATA%\Programs\Notepad11`, adds a **Notepad 11** Start Menu shortcut (optional desktop shortcut), and registers a normal Windows uninstaller. It can also (on by default) add **“Open with Notepad 11”** to Explorer: the Open-with list for text/code files (`.txt`, `.md`, `.py`, `.json`, `.html`, …) and a right-click entry for any file — without changing your default apps. Uninstalling removes all of it; your settings and session in `%APPDATA%\Notepad11\` are kept.
 
 Prefer no install? Download/unzip **`Notepad11-Portable.zip`** anywhere and run `Notepad11.exe` from the folder.
 
