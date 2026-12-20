@@ -4,6 +4,20 @@ A lightweight **native Windows text and code editor** with tabs, themes and opti
 
 **Made by mk** ([mohith-krishnaa](https://github.com/mohith-krishnaa) on GitHub).
 
+## Screenshots
+
+Python with syntax highlighting, line numbers, folding and indent guides:
+
+![Notepad 11 editing a Python file](screenshots/01-python-highlighting.png)
+
+Inline Find with a live match count:
+
+![Notepad 11 find panel](screenshots/02-find-replace.png)
+
+Multiple tabs — Python and JSON side by side:
+
+![Notepad 11 with several tabs open](screenshots/03-multi-tab.png)
+
 (The original browser version — `index.html`, `styles.css`, `app.js` — is still in this folder as a fallback; `Open Notepad 11.cmd` prefers the native exe when it exists.)
 
 ## Install (recommended for sharing)
@@ -13,6 +27,8 @@ Run **`Notepad11-Setup.exe`** — a per-user installer (no admin rights needed) 
 Prefer no install? Download/unzip **`Notepad11-Portable.zip`** anywhere and run `Notepad11.exe` from the folder.
 
 **System requirements:** Windows 7 SP1 (64-bit) or later, including Windows 10 and Windows 11, with the .NET Framework 4.x runtime (built into Windows 8 and later; Windows 7 users may need to install it). Developed and tested on Windows 10 22H2 (64-bit). Total installed size is under 7 MB.
+
+> **SmartScreen note:** `Notepad11-Setup.exe` is unsigned (this is an independent hobby release), so Windows may show a blue SmartScreen warning. Click **More info → Run anyway** to install — this prompt is normal for unsigned indie apps and disappears as downloads grow.
 
 ## Open it
 
