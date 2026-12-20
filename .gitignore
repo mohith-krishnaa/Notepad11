@@ -5,3 +5,8 @@ Notepad11-Setup.exe
 *.tmp
 session.dat
 settings.ini
+
+# Runtime DLL copies next to the exe (canonical copies live in Native/dlls/;
+# Native\build.ps1 copies them to the repo root after building)
+/Lexilla.dll
+/Scintilla.dll
