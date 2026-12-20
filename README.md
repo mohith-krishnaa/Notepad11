@@ -12,6 +12,8 @@ Run **`Notepad11-Setup.exe`** — a per-user installer (no admin rights needed) 
 
 Prefer no install? Download/unzip **`Notepad11-Portable.zip`** anywhere and run `Notepad11.exe` from the folder.
 
+**System requirements:** Windows 7 SP1 (64-bit) or later, including Windows 10 and Windows 11, with the .NET Framework 4.x runtime (built into Windows 8 and later; Windows 7 users may need to install it). Developed and tested on Windows 10 22H2 (64-bit). Total installed size is under 7 MB.
+
 ## Open it
 
 Double-click **`Open Notepad 11.cmd`**, or run **`Notepad11.exe`** directly. You can also pass files on the command line, e.g. `Notepad11.exe notes.txt code.py`.
