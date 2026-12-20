@@ -45,6 +45,7 @@ Keep `Scintilla.dll` and `Lexilla.dll` next to `Notepad11.exe` — the app needs
 - **Find & Replace** — inline panel with match counter, match-case / whole-word / regex toggles, Replace and Replace all, `F3` / `Shift+F3` navigation.
 - **Themes** — Light, Dark, or follow the Windows system setting (the title bar follows too). Editor font, size, tab size and window position are remembered.
 - **Session restore** — open tabs (including unsaved changes), caret positions and settings come back after a restart. Stored in `%APPDATA%\Notepad11\`.
+- **Single instance + taskbar Jump List** — launching Notepad 11 again (e.g. via "Open with" or the command line) opens files in the existing window instead of spawning a new one; **File → New window** still opens a separate window. Right-click the taskbar icon to jump straight back to recent files (populated when the app is installed).
 - **Zoom** — `Ctrl+Plus` / `Ctrl+Minus` / `Ctrl+0`, `Ctrl+Mouse wheel`, or the status-bar percentage.
 - **Status bar** — line/column, character, word and selection counts; clickable language, zoom, line-ending and encoding indicators.
 - Unsaved-changes prompts (Save / Don't save / Cancel), recent-files menu, toasts, and a first-run welcome tab.

@@ -87,6 +87,9 @@ namespace Notepad11
         public static extern IntPtr SetFocus(IntPtr hWnd);
 
         [DllImport("user32", SetLastError = true)]
+        public static extern bool SetForegroundWindow(IntPtr hWnd);
+
+        [DllImport("user32", SetLastError = true)]
         public static extern bool SetProcessDPIAware();
 
         [DllImport("user32", SetLastError = true)]

@@ -3,7 +3,7 @@
 ; By mk (mohith-krishnaa) — https://github.com/mohith-krishnaa
 
 #define AppName "Notepad 11"
-#define AppVersion "1.0.0"
+#define AppVersion "1.1.0"
 #define AppPublisher "mk (mohith-krishnaa)"
 #define AppExeName "Notepad11.exe"
 

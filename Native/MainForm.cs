@@ -85,8 +85,11 @@ namespace Notepad11
         // ---- filter
         private EditorKeyFilter keyFilter;
 
-        public MainForm(string[] args)
+        private readonly bool listenForFiles;
+
+        public MainForm(string[] args, bool listenForFiles)
         {
+            this.listenForFiles = listenForFiles;
             startupArgs = args ?? new string[0];
             firstRun = !File.Exists(AppSettings.SettingsPath);
             settings = AppSettings.Load();
@@ -244,6 +247,8 @@ namespace Notepad11
                 else NewTab();
             }
             FocusEditor();
+            if (listenForFiles) StartInstanceServer();
+            RefreshJumpList();
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -938,6 +943,7 @@ namespace Notepad11
                 doc = CreateDocument(full, lf.Text, lf.Encoding, lf.EolMode, lang, false, 0, 0, 0, true);
             }
             settings.AddRecent(full);
+            RefreshJumpList();
             sessionDirty = true;
             Activate(doc);
             return doc;
@@ -1023,6 +1029,7 @@ namespace Notepad11
                 doc.EolMode = eol;
                 doc.Editor.SetSavePoint();
                 settings.AddRecent(path);
+                RefreshJumpList();
                 sessionDirty = true;
                 try { settings.Save(); } catch { }
                 UpdateTabs();
