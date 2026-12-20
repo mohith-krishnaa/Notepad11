@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" id="themeColorMeta" content="#f3f3f6">
+  <meta name="description" content="A Windows 11-inspired Notepad with tabs, dark theme, find and replace, and autosave.">
+  <title>Notepad</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230067c0'/%3E%3Cpath d='M15 11h13l7 7v19a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2z' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M28 11v7h7M18 24h12M18 30h12' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Icon sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v14M7 18l-3-3M7 18l3-3M17 20V6M17 6l-3 3M17 6l3 3"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1"/><path d="M3 9h17.5a1 1 0 0 1 .95 1.3l-2.2 7.4a2 2 0 0 1-1.9 1.4H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8V3M7 21v-7h10v7"/></symbol>
+    <symbol id="i-new" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></symbol>
+    <symbol id="i-tab" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a.5.5 0 0 0-.7-.5A9 9 0 1 0 20.5 15.2a.5.5 0 0 0-.5-.7z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 4l9.5 16h-19z"/><path d="M12 10v4M12 17.2v.1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-italic" viewBox="0 0 24 24"><path d="M19 4h-9M14 20H5M15 4L9 20"/></symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <!-- Title / tab strip -->
+    <header class="titlebar" id="titlebar">
+      <div class="tabstrip" id="tabstrip">
+        <div class="tabs" id="tabs" role="tablist" aria-label="Open documents"></div>
+        <button class="icon-btn new-tab-btn" id="newTabBtn" title="New tab (Ctrl+N)" aria-label="New tab">
+          <svg class="icon"><use href="#i-plus"/></svg>
+        </button>
+      </div>
+      <div class="titlebar-spacer"></div>
+      <div class="titlebar-actions">
+        <span class="app-badge" title="Notepad 11">
+          <svg class="icon"><use href="#i-file"/></svg>
+          <span>Notepad</span>
+        </span>
+        <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">
+          <svg class="icon"><use href="#i-gear"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Menu bar -->
+    <nav class="menubar" id="menubar" aria-label="Application menu">
+      <div class="menu" data-menu="file">
+        <button class="menu-trigger" aria-haspopup="menu" aria-expanded="false">File</button>
+        <div class="menu-dropdown" role="menu">
+          <button class="menu-item" role="menuitem" data-action="new-tab"><span>New tab</span><kbd>Ctrl+N</kbd></button>
+          <button class="menu-item" role="menuitem" data-action="new-window"><span>New window</span><kbd>Ctrl+Shift+N</kbd></button>
+          <button class="menu-item" role="menuitem" data-action="open"><span>Open…</span><kbd>Ctrl+O</kbd></button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" role="menuitem" data-action="save"><span>Save</span><kbd>Ctrl+S</kbd></button>
+          <button class="menu-item" role="menuitem" data-action="save-as"><span>Save as…</span><kbd>Ctrl+Shift+S</kbd></button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" role="menuitem" data-action="close-tab"><span>Close tab</span><kbd>Ctrl+W</kbd></button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" role="menuitem" data-action="open-settings"><span>Settings</span></button>
+        </div>
+      </div>
+      <div class="menu" data-menu="edit">
+        <button class="menu-trigger" aria-haspopup="menu" aria-expanded="false">Edit</button>
+        <div class="menu-dropdown" role="menu">
+          <button class="menu-item" role="menuitem" data-action="undo"><span>Undo</span><kbd>Ctrl+Z</kbd></button>
+          <button class="menu-item" role="menuitem" data-action="redo"><span>Redo</span><kbd>Ctrl+Y</kbd></button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" role="menuitem" data-action="cut"><span>Cut</span><kbd>Ctrl+X</kbd></button>
+          <button class="menu-item" role="menuitem" data-action="copy"><span>Copy</span><kbd>Ctrl+C</kbd></button>
+          <button class="menu-item" role="menuitem" data-action="paste"><span>Paste</span><kbd>Ctrl+V</kbd></button>
+          <button class="menu-item" role="menuitem" data-action="select-all"><span>Select all</span><kbd>Ctrl+A</kbd></button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" role="menuitem" data-action="find"><span>Find</span><kbd>Ctrl+F</kbd></button>
+          <button class="menu-item" role="menuitem" data-action="replace"><span>Replace</span><kbd>Ctrl+H</kbd></button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" role="menuitem" data-action="insert-date"><span>Time/date</span><kbd>F5</kbd></button>
+        </div>
+      </div>
+      <div class="menu" data-menu="view">
+        <button class="menu-trigger" aria-haspopup="menu" aria-expanded="false">View</button>
+        <div class="menu-dropdown" role="menu">
+          <button class="menu-item" role="menuitem" data-action="zoom-in"><span>Zoom in</span><kbd>Ctrl++</kbd></button>
+          <button class="menu-item" role="menuitem" data-action="zoom-out"><span>Zoom out</span><kbd>Ctrl+−</kbd></button>
+          <button class="menu-item" role="menuitem" data-action="zoom-reset"><span>Reset zoom</span><kbd>Ctrl+0</kbd></button>
+          <div class="menu-sep"></div>
+          <button class="menu-item checkable" role="menuitemcheckbox" data-action="toggle-wrap"><span class="check"><svg class="icon"><use href="#i-check"/></svg></span><span>Word wrap</span></button>
+          <button class="menu-item checkable" role="menuitemcheckbox" data-action="toggle-status"><span class="check"><svg class="icon"><use href="#i-check"/></svg></span><span>Status bar</span></button>
+          <div class="menu-sep"></div>
+          <div class="menu-label">Theme</div>
+          <button class="menu-item checkable" role="menuitemradio" data-action="theme-system"><span class="check"><svg class="icon"><use href="#i-check"/></svg></span><span>Use system setting</span></button>
+          <button class="menu-item checkable" role="menuitemradio" data-action="theme-light"><span class="check"><svg class="icon"><use href="#i-check"/></svg></span><span>Light</span></button>
+          <button class="menu-item checkable" role="menuitemradio" data-action="theme-dark"><span class="check"><svg class="icon"><use href="#i-check"/></svg></span><span>Dark</span></button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main workspace -->
+    <main class="workspace" id="workspace">
+      <section class="findbar" id="findBar" aria-label="Find and replace" hidden>
+        <div class="find-row">
+          <div class="find-field">
+            <svg class="icon find-field-icon"><use href="#i-search"/></svg>
+            <input id="findInput" type="text" placeholder="Find" autocomplete="off" spellcheck="false" aria-label="Find">
+            <span class="find-count" id="findCount" aria-live="polite"></span>
+          </div>
+          <button class="icon-btn small" id="findPrevBtn" title="Previous match (Shift+F3)" aria-label="Previous match"><svg class="icon"><use href="#i-up"/></svg></button>
+          <button class="icon-btn small" id="findNextBtn" title="Next match (F3)" aria-label="Next match"><svg class="icon"><use href="#i-down"/></svg></button>
+          <button class="toggle-btn" id="findCaseBtn" title="Match case" aria-pressed="false">Aa</button>
+          <button class="toggle-btn hidden" id="findReplaceToggle" title="Toggle replace" aria-expanded="false"><svg class="icon"><use href="#i-swap"/></svg></button>
+          <button class="icon-btn small" id="findCloseBtn" title="Close (Esc)" aria-label="Close find bar"><svg class="icon"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="find-row replace-row" id="replaceRow" hidden>
+          <div class="find-field">
+            <svg class="icon find-field-icon"><use href="#i-swap"/></svg>
+            <input id="replaceInput" type="text" placeholder="Replace with" autocomplete="off" spellcheck="false" aria-label="Replace with">
+          </div>
+          <button class="btn subtle" id="replaceOneBtn" title="Replace (Enter)">Replace</button>
+          <button class="btn subtle" id="replaceAllBtn" title="Replace all (Ctrl+Alt+Enter)">Replace all</button>
+        </div>
+      </section>
+
+      <div class="editor-area" id="editorArea">
+        <div class="panes" id="panes"></div>
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-art">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <rect x="20" y="12" width="80" height="96" rx="10" class="empty-page"/>
+              <path d="M68 12v22h22" class="empty-fold"/>
+              <path d="M38 54h44M38 68h44M38 82h28" class="empty-lines"/>
+            </svg>
+          </div>
+          <h1>Notepad</h1>
+          <p>Start typing, open a file, or create a new tab to begin writing.</p>
+          <div class="empty-actions">
+            <button class="btn accent" data-action="new-tab"><svg class="icon"><use href="#i-plus"/></svg><span>New tab</span></button>
+            <button class="btn" data-action="open"><svg class="icon"><use href="#i-open"/></svg><span>Open file</span></button>
+          </div>
+          <p class="empty-hint">Your tabs are restored automatically next time you open Notepad.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Status bar -->
+    <footer class="statusbar" id="statusBar">
+      <div class="status-left">
+        <span class="status-item" id="statusPos">Ln 1, Col 1</span>
+        <span class="status-sep"></span>
+        <span class="status-item" id="statusChars">0 characters</span>
+        <span class="status-sep optional"></span>
+        <span class="status-item optional" id="statusWords">0 words</span>
+      </div>
+      <div class="status-right">
+        <button class="status-btn" id="zoomBtn" title="Change zoom">100%</button>
+        <span class="status-sep"></span>
+        <button class="status-btn" id="eolBtn" title="Click to switch line endings">Windows (CRLF)</button>
+        <span class="status-sep"></span>
+        <span class="status-item" id="encodingLabel">UTF-8</span>
+        <span class="status-sep optional"></span>
+        <span class="status-item optional" id="wrapLabel">Word wrap</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Settings panel -->
+  <div class="scrim" id="settingsScrim" hidden></div>
+  <aside class="settings-panel" id="settingsPanel" aria-label="Settings" aria-hidden="true">
+    <div class="settings-header">
+      <h2>Settings</h2>
+      <button class="icon-btn" id="settingsCloseBtn" aria-label="Close settings"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="settings-body">
+      <section class="setting-group">
+        <h3>App theme</h3>
+        <div class="theme-cards" id="themeCards" role="radiogroup" aria-label="App theme">
+          <button class="theme-card" role="radio" data-theme-choice="system">
+            <span class="theme-preview theme-preview-system"><span class="tp-side"></span><span class="tp-main"></span></span>
+            <span class="theme-card-label"><svg class="icon"><use href="#i-monitor"/></svg>System</span>
+          </button>
+          <button class="theme-card" role="radio" data-theme-choice="light">
+            <span class="theme-preview theme-preview-light"><span class="tp-side"></span><span class="tp-main"></span></span>
+            <span class="theme-card-label"><svg class="icon"><use href="#i-sun"/></svg>Light</span>
+          </button>
+          <button class="theme-card" role="radio" data-theme-choice="dark">
+            <span class="theme-preview theme-preview-dark"><span class="tp-side"></span><span class="tp-main"></span></span>
+            <span class="theme-card-label"><svg class="icon"><use href="#i-moon"/></svg>Dark</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="setting-group">
+        <h3>Text</h3>
+        <div class="setting-row">
+          <label for="fontFamilySelect">Font</label>
+          <select id="fontFamilySelect" class="select">
+            <option value="segoe">Segoe UI</option>
+            <option value="mono">Cascadia Mono / Consolas</option>
+            <option value="consolas">Consolas</option>
+            <option value="georgia">Georgia</option>
+            <option value="times">Times New Roman</option>
+            <option value="comic">Comic Sans MS</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="fontSizeInput">Font size</label>
+          <div class="stepper">
+            <button class="stepper-btn" id="fontDecBtn" aria-label="Decrease font size">−</button>
+            <input id="fontSizeInput" type="number" min="10" max="32" step="1" value="15" inputmode="numeric">
+            <button class="stepper-btn" id="fontIncBtn" aria-label="Increase font size">+</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label for="wrapToggle">Word wrap</label>
+          <button class="switch" id="wrapToggle" role="switch" aria-checked="true" aria-label="Word wrap"><span class="switch-thumb"></span></button>
+        </div>
+        <div class="setting-row">
+          <label for="statusToggle">Show status bar</label>
+          <button class="switch" id="statusToggle" role="switch" aria-checked="true" aria-label="Show status bar"><span class="switch-thumb"></span></button>
+        </div>
+        <div class="setting-row">
+          <label for="restoreToggle">Restore tabs on reopen</label>
+          <button class="switch" id="restoreToggle" role="switch" aria-checked="true" aria-label="Restore tabs on reopen"><span class="switch-thumb"></span></button>
+        </div>
+      </section>
+
+      <section class="setting-group">
+        <h3>About</h3>
+        <p class="about-text">Notepad 11 — a Windows 11-style notepad for the browser. A lightweight clone inspired by the modern Notepad app. Tabs, autosave, dark mode and find &amp; replace are stored locally in this browser.</p>
+        <div class="about-shortcuts">
+          <div><kbd>Ctrl+N</kbd><span>New tab</span></div>
+          <div><kbd>Ctrl+W</kbd><span>Close tab</span></div>
+          <div><kbd>Ctrl+S</kbd><span>Save</span></div>
+          <div><kbd>Ctrl+F</kbd><span>Find</span></div>
+          <div><kbd>Ctrl+H</kbd><span>Replace</span></div>
+          <div><kbd>Ctrl+Tab</kbd><span>Next tab</span></div>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <div class="menu-dropdown context-menu" id="tabContextMenu" role="menu" hidden>
+    <button class="menu-item" role="menuitem" data-ctx="rename"><span>Rename…</span></button>
+    <button class="menu-item" role="menuitem" data-ctx="duplicate"><span>Duplicate tab</span></button>
+    <div class="menu-sep"></div>
+    <button class="menu-item" role="menuitem" data-ctx="close"><span>Close</span></button>
+    <button class="menu-item" role="menuitem" data-ctx="close-others"><span>Close other tabs</span></button>
+    <button class="menu-item" role="menuitem" data-ctx="close-right"><span>Close tabs to the right</span></button>
+  </div>
+
+  <div class="modal-layer" id="modalLayer" hidden>
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMessage">
+      <div class="modal-head">
+        <div class="modal-icon"><svg class="icon"><use href="#i-warning"/></svg></div>
+        <h2 id="modalTitle">Notepad</h2>
+      </div>
+      <p id="modalMessage"></p>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <input type="file" id="filePickerFallback" accept=".txt,.md,.markdown,.log,.csv,.json,.xml,.html,.htm,.css,.js,.ts,.py,.java,.c,.cpp,.h,.cs,.ini,.yml,.yaml,.sql,text/*" multiple hidden>
+
+  <script src="app.js"></script>
+</body>
+</html>

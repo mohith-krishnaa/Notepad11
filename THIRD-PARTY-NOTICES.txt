@@ -1,0 +1,14 @@
+Third-party components
+======================
+
+Notepad 11 uses the Scintilla editor engine and the Lexilla lexer library:
+
+  Scintilla 5.7  — Scintilla.dll
+  Lexilla   5.7  — Lexilla.dll
+
+Project website: https://www.scintilla.org
+
+The binaries shipped with Notepad 11 are unmodified official Scintilla/Lexilla
+5.7 builds. Scintilla and Lexilla are distributed under a BSD-style licence
+(see the licence on the project website above). Copyright (c) Neil Hodgson
+and contributors.
