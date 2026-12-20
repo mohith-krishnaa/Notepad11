@@ -1,0 +1,40 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Notepad11.exe
+        shell: powershell
+        run: .\Native\build.ps1
+
+      - name: Build installer
+        shell: powershell
+        run: |
+          $iscc = @(
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe (Inno Setup) not found on runner" }
+          & $iscc .\Installer\Notepad11.iss
+          if ($LASTEXITCODE -ne 0) { throw "Installer build failed ($LASTEXITCODE)" }
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Notepad11-build
+          path: |
+            Notepad11.exe
+            Scintilla.dll
+            Lexilla.dll
+            Notepad11-Setup.exe
+          if-no-files-found: error
