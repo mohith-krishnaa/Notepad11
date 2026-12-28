@@ -109,6 +109,13 @@ namespace Notepad11
         public const uint SCI_GETSELECTIONSTART = 2143;
         public const uint SCI_SETSELECTIONEND = 2144;
         public const uint SCI_GETSELECTIONEND = 2145;
+        public const uint SCI_BRACEHIGHLIGHT = 2351;
+        public const uint SCI_BRACEMATCH = 2353;
+        public const uint SCI_GETBRACEPOSITION = 2361;
+        public const uint SCI_SETDRAGDROPENABLED = 2646;
+        public const uint SCI_GETDRAGDROPENABLED = 2647;
+        public const uint SCI_FORMATRANGE = 2007;
+        public const uint SCI_GETTEXTRANGEFULL = 2039;
         public const uint SCI_GETFIRSTVISIBLELINE = 2152;
         public const uint SCI_GETLINE = 2153;
         public const uint SCI_GETLINECOUNT = 2154;
@@ -521,6 +528,13 @@ namespace Notepad11
         public void Copy() { Send(SCI_COPY); }
         public void Cut() { Send(SCI_CUT); }
         public void Paste() { Send(SCI_PASTE); }
+
+        // ---------------------------------------------------------------- brace matching (v1.2)
+        public void BraceHighlight(int posA, int posB) { Send(SCI_BRACEHIGHLIGHT, posA, posB); }
+        public int BraceMatch(int pos) { return SendInt(SCI_BRACEMATCH, pos); }
+        public int BraceBadPos(int start, int end) { return SendInt(SCI_GETBRACEPOSITION, start, end); }
+
+        public bool DragDropEnabled { get { return SendInt(SCI_GETDRAGDROPENABLED) != 0; } set { Send(SCI_SETDRAGDROPENABLED, value ? 1 : 0); } }
 
         // ---------------------------------------------------------------- modes
         public int GetZoom() { return SendInt(SCI_GETZOOM); }

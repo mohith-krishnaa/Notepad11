@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -27,6 +27,13 @@ namespace Notepad11
                     m.Add(MenuEntry.Sep());
                     m.Add(new MenuEntry { Text = "Save", Shortcut = "Ctrl+S", OnClick = delegate { SaveActive(); }, Enabled = delegate { return active != null; } });
                     m.Add(new MenuEntry { Text = "Save as...", Shortcut = "Ctrl+Shift+S", OnClick = delegate { if (active != null) SaveDocumentAs(active); }, Enabled = delegate { return active != null; } });
+                    m.Add(new MenuEntry { Text = "Print...", Shortcut = "Ctrl+P", OnClick = delegate { PrintActive(); }, Enabled = delegate { return active != null; } });
+                    m.Add(MenuEntry.Sep());
+                    m.Add(MenuEntry.Item("Search in Files...", "Ctrl+Shift+F", delegate { ShowSearchInFiles(); }));
+                    m.Add(MenuEntry.Sep());
+                    m.Add(MenuEntry.Check("Auto-save named files", "", delegate { return settings.AutoSave; }, delegate { settings.AutoSave = !settings.AutoSave; settings.Save(); if (settings.AutoSave) ScheduleAutoSave(); }));
+                    m.Add(MenuEntry.Check("Split view", "Ctrl+\\", delegate { return settings.SplitView; }, delegate { ApplySplitView(!settings.SplitView, false); }));
+                    m.Add(MenuEntry.Item("Open in split pane...", "", delegate { ApplySplitView(true, false); OpenSecondaryDialog(); }));
                     if (settings.RecentFiles.Count > 0)
                     {
                         m.Add(MenuEntry.Sep());
@@ -53,13 +60,13 @@ namespace Notepad11
                     break;
 
                 case 1: // Edit
-                    m.Add(new MenuEntry { Text = "Undo", Shortcut = "Ctrl+Z", OnClick = delegate { if (active != null) { active.Editor.Undo(); FocusEditor(); } }, Enabled = delegate { return ed != null && ed.CanUndo(); } });
-                    m.Add(new MenuEntry { Text = "Redo", Shortcut = "Ctrl+Y", OnClick = delegate { if (active != null) { active.Editor.Redo(); FocusEditor(); } }, Enabled = delegate { return ed != null && ed.CanRedo(); } });
+                    m.Add(new MenuEntry { Text = "Undo", Shortcut = "Ctrl+Z", OnClick = delegate { if (active != null) { CommandDoc().Editor.Undo(); FocusEditor(); } }, Enabled = delegate { return ed != null && ed.CanUndo(); } });
+                    m.Add(new MenuEntry { Text = "Redo", Shortcut = "Ctrl+Y", OnClick = delegate { if (active != null) { CommandDoc().Editor.Redo(); FocusEditor(); } }, Enabled = delegate { return ed != null && ed.CanRedo(); } });
                     m.Add(MenuEntry.Sep());
-                    m.Add(new MenuEntry { Text = "Cut", Shortcut = "Ctrl+X", OnClick = delegate { if (active != null) { active.Editor.Cut(); FocusEditor(); } }, Enabled = delegate { return ed != null && ed.HasSelection; } });
-                    m.Add(new MenuEntry { Text = "Copy", Shortcut = "Ctrl+C", OnClick = delegate { if (active != null) { active.Editor.Copy(); FocusEditor(); } }, Enabled = delegate { return ed != null && ed.HasSelection; } });
-                    m.Add(new MenuEntry { Text = "Paste", Shortcut = "Ctrl+V", OnClick = delegate { if (active != null) { active.Editor.Paste(); FocusEditor(); } }, Enabled = delegate { return ed != null && Clipboard.ContainsText(); } });
-                    m.Add(new MenuEntry { Text = "Select all", Shortcut = "Ctrl+A", OnClick = delegate { if (active != null) { active.Editor.SelectAll(); FocusEditor(); } }, Enabled = delegate { return ed != null; } });
+                    m.Add(new MenuEntry { Text = "Cut", Shortcut = "Ctrl+X", OnClick = delegate { if (active != null) { CommandDoc().Editor.Cut(); FocusEditor(); } }, Enabled = delegate { return ed != null && ed.HasSelection; } });
+                    m.Add(new MenuEntry { Text = "Copy", Shortcut = "Ctrl+C", OnClick = delegate { if (active != null) { CommandDoc().Editor.Copy(); FocusEditor(); } }, Enabled = delegate { return ed != null && ed.HasSelection; } });
+                    m.Add(new MenuEntry { Text = "Paste", Shortcut = "Ctrl+V", OnClick = delegate { if (active != null) { CommandDoc().Editor.Paste(); FocusEditor(); } }, Enabled = delegate { return ed != null && Clipboard.ContainsText(); } });
+                    m.Add(new MenuEntry { Text = "Select all", Shortcut = "Ctrl+A", OnClick = delegate { if (active != null) { CommandDoc().Editor.SelectAll(); FocusEditor(); } }, Enabled = delegate { return ed != null; } });
                     m.Add(MenuEntry.Sep());
                     m.Add(MenuEntry.Item("Find...", "Ctrl+F", delegate { ShowFind(false); }));
                     m.Add(MenuEntry.Item("Replace...", "Ctrl+H", delegate { ShowFind(true); }));
@@ -91,6 +98,8 @@ namespace Notepad11
                     m.Add(MenuEntry.Check("Highlight current line", "", delegate { return settings.HighlightCurrentLine; }, delegate { settings.HighlightCurrentLine = !settings.HighlightCurrentLine; ReapplyAllSettings(); }));
                     m.Add(MenuEntry.Check("Line numbers", "", delegate { return settings.LineNumbers; }, delegate { settings.LineNumbers = !settings.LineNumbers; ReapplyAllSettings(); }));
                     m.Add(MenuEntry.Check("Status bar", "", delegate { return settings.ShowStatusBar; }, delegate { settings.ShowStatusBar = !settings.ShowStatusBar; ReapplyAllSettings(); }));
+                    m.Add(MenuEntry.Check("Highlight matching bracket", "", delegate { return settings.BracketHighlight; }, delegate { settings.BracketHighlight = !settings.BracketHighlight; settings.Save(); if (!settings.BracketHighlight && active != null) active.Editor.BraceHighlight(-1, -1); else if (active != null) UpdateBraceHighlight(active); }));
+                    m.Add(MenuEntry.Check("Markdown preview", "", delegate { return settings.PreviewPane; }, delegate { ApplyPreview(!settings.PreviewPane, true); }));
                     m.Add(MenuEntry.Sep());
                     m.Add(MenuEntry.Label("Theme"));
                     m.Add(MenuEntry.Radio("Use system setting", delegate { return settings.Theme == "system"; }, delegate { SetThemeChoice("system"); }));
@@ -127,6 +136,7 @@ namespace Notepad11
                     break;
 
                 case 5: // Help
+                    m.Add(MenuEntry.Item("Check for updates", "", delegate { CheckForUpdatesManual(); }));
                     m.Add(MenuEntry.Item("Keyboard shortcuts", "", delegate { ShowShortcuts(); }));
                     m.Add(MenuEntry.Item("About Notepad 11", "", delegate { ShowAbout(); }));
                     m.Add(MenuEntry.Item("mk on GitHub", "", delegate
@@ -148,7 +158,7 @@ namespace Notepad11
             if (string.IsNullOrEmpty(path)) return "";
             if (path.Length <= max) return path;
             int keep = Math.Max(4, max - 1);
-            return "…" + path.Substring(path.Length - keep);
+            return "â€¦" + path.Substring(path.Length - keep);
         }
 
         private void ShowTabContextMenu(int index, Point screenPoint)
@@ -207,14 +217,20 @@ namespace Notepad11
             foreach (Document d in docs)
             {
                 if (d.Editor == null || d.Editor.IsDisposed) continue;
-                d.Editor.ApplyAppearance(palette, settings, d.Language, settings.Zoom);
+                d.Editor.ApplyAppearance(palette, settings, d.Language, d.Zoom);
                 d.Editor.SetEolMode(d.EolMode);
+            }
+            if (secondaryDoc != null && secondaryDoc.Editor != null && !secondaryDoc.Editor.IsDisposed)
+            {
+                secondaryDoc.Editor.ApplyAppearance(palette, settings, secondaryDoc.Language, secondaryDoc.Zoom);
+                secondaryDoc.Editor.SetEolMode(secondaryDoc.EolMode);
             }
             if (active != null && !active.Editor.IsDisposed)
             {
                 active.Editor.RefreshLineNumberWidthIfNeeded(settings.LineNumbers);
                 if (findPanel.Visible) findPanel.ApplyPalette();
             }
+            if (previewSplit != null) previewBrowser.BackColor = palette.EditorBg;
             UpdateStatusLight();
         }
 
@@ -269,34 +285,34 @@ namespace Notepad11
             doc.Language = lang;
             doc.LanguageManual = true;
             doc.Editor.SetLexer(lang);
-            doc.Editor.ApplyAppearance(palette, settings, lang, settings.Zoom);
+            doc.Editor.ApplyAppearance(palette, settings, lang, doc.Zoom);
             sessionDirty = true;
             UpdateStatusLight();
+            RefreshPreviewVisibility();
             ShowToast("Language: " + lang.Name);
             FocusEditor();
         }
 
+        /// <summary>Per-tab zoom (v1.2): adjusts the focused document only; new tabs inherit settings.Zoom.</summary>
         public void ZoomBy(int delta)
         {
-            int z = Math.Max(-10, Math.Min(30, settings.Zoom + delta));
-            if (z == settings.Zoom) return;
-            settings.Zoom = z;
-            foreach (Document d in docs)
-            {
-                if (d.Editor != null && !d.Editor.IsDisposed) d.Editor.SetZoom(z);
-            }
+            Document d = FocusedDoc() ?? active;
+            if (d == null || d.Editor == null || d.Editor.IsDisposed) return;
+            int z = Math.Max(-10, Math.Min(30, d.Zoom + delta));
+            if (z == d.Zoom) return;
+            d.Zoom = z;
+            d.Editor.SetZoom(z);
             sessionDirty = true;
             UpdateStatusLight();
         }
 
         private void ZoomReset()
         {
-            if (settings.Zoom == 0) return;
-            settings.Zoom = 0;
-            foreach (Document d in docs)
-            {
-                if (d.Editor != null && !d.Editor.IsDisposed) d.Editor.SetZoom(0);
-            }
+            Document d = FocusedDoc() ?? active;
+            if (d == null || d.Editor == null || d.Editor.IsDisposed) return;
+            if (d.Zoom == 0) return;
+            d.Zoom = 0;
+            d.Editor.SetZoom(0);
             sessionDirty = true;
             UpdateStatusLight();
         }
@@ -358,35 +374,36 @@ namespace Notepad11
 
         private bool HaveActiveEditor()
         {
-            return active != null && active.Editor != null && !active.Editor.IsDisposed;
+            Document d = CommandDoc();
+            return d != null && d.Editor != null && !d.Editor.IsDisposed;
         }
 
         private void DuplicateLine()
         {
             if (!HaveActiveEditor()) return;
-            active.Editor.Send(ScintillaControl.SCI_LINEDUPLICATE);
+            CommandDoc().Editor.Send(ScintillaControl.SCI_LINEDUPLICATE);
             FocusEditor();
         }
 
         private void DeleteLineCmd()
         {
             if (!HaveActiveEditor()) return;
-            active.Editor.Send(ScintillaControl.SCI_LINEDELETE);
+            CommandDoc().Editor.Send(ScintillaControl.SCI_LINEDELETE);
             FocusEditor();
         }
 
         private void MoveLines(int dir)
         {
             if (!HaveActiveEditor()) return;
-            active.Editor.Send(dir < 0 ? ScintillaControl.SCI_MOVESELECTEDLINESUP : ScintillaControl.SCI_MOVESELECTEDLINESDOWN);
+            CommandDoc().Editor.Send(dir < 0 ? ScintillaControl.SCI_MOVESELECTEDLINESUP : ScintillaControl.SCI_MOVESELECTEDLINESDOWN);
             FocusEditor();
         }
 
         private void TransformCase(bool upper)
         {
             if (!HaveActiveEditor()) return;
-            if (!active.Editor.HasSelection) { ShowToast("Select some text first"); FocusEditor(); return; }
-            active.Editor.Send(upper ? ScintillaControl.SCI_UPPERCASE : ScintillaControl.SCI_LOWERCASE);
+            if (!CommandDoc().Editor.HasSelection) { ShowToast("Select some text first"); FocusEditor(); return; }
+            CommandDoc().Editor.Send(upper ? ScintillaControl.SCI_UPPERCASE : ScintillaControl.SCI_LOWERCASE);
             FocusEditor();
         }
 
@@ -394,14 +411,14 @@ namespace Notepad11
         {
             if (!HaveActiveEditor()) return;
             string stamp = DateTime.Now.ToString("h:mm tt M/d/yyyy");
-            active.Editor.ReplaceSel(stamp);
+            CommandDoc().Editor.ReplaceSel(stamp);
             FocusEditor();
         }
 
         private void GoToLineDialog()
         {
             if (!HaveActiveEditor()) return;
-            ScintillaControl ed = active.Editor;
+            ScintillaControl ed = CommandDoc().Editor;
             int lines = ed.LineCount;
             int current = ed.LineFromPosition(ed.CurrentPos) + 1;
             string res = PromptDialog.ShowNumber(this, palette, "Go to line", "Line number (1 - " + lines + "):", current.ToString());
@@ -510,7 +527,7 @@ namespace Notepad11
 
         private void ToggleBlockComment(string open, string close)
         {
-            ScintillaControl ed = active.Editor;
+            ScintillaControl ed = CommandDoc().Editor;
             int ss = ed.SelectionStart, se = ed.SelectionEnd;
             if (ss > se) { int t = ss; ss = se; se = t; }
             if (ss == se) { ShowToast("Select the text to comment first"); FocusEditor(); return; }
@@ -585,7 +602,9 @@ namespace Notepad11
                     case Keys.N: if (shift) Program.StartNewWindow(); else NewTab(); return true;
                     case Keys.O: if (shift) ShowFind(false); else OpenFileDialog(); return true;
                     case Keys.W: if (shift) CloseActiveTab(); else CloseActiveTab(); return true;
-                    case Keys.F: if (shift) ShowFind(true); else ShowFind(false); return true;
+                    case Keys.P: PrintActive(); return true;
+                    case Keys.F: if (shift) ShowSearchInFiles(); else ShowFind(false); return true;
+                    case Keys.OemBackslash: ApplySplitView(!settings.SplitView, false); return true;
                     case Keys.H: ShowFind(true); return true;
                     case Keys.G: GoToLineDialog(); return true;
                     case Keys.D: if (shift) DeleteLineCmd(); else DuplicateLine(); return true;
@@ -614,7 +633,7 @@ namespace Notepad11
                 if (key == Keys.Escape && findPanel.Visible) { CloseFindPanel(); return true; }
                 if (key == Keys.Enter && !shift && !settings.AutoIndent && HaveActiveEditor())
                 {
-                    active.Editor.ReplaceSel(FileCodec.EolText(active.EolMode));
+                    CommandDoc().Editor.ReplaceSel(FileCodec.EolText(CommandDoc().EolMode));
                     return true;
                 }
             }
@@ -667,7 +686,7 @@ namespace Notepad11
         private void ShowFind(bool replace)
         {
             if (!HaveActiveEditor()) return;
-            ScintillaControl ed = active.Editor;
+            ScintillaControl ed = CommandDoc().Editor;
             string sel = "";
             if (ed.HasSelection)
             {
@@ -727,7 +746,7 @@ namespace Notepad11
         private void RefreshSearchFromQuery(bool selectMatch)
         {
             if (!HaveActiveEditor()) return;
-            ScintillaControl ed = active.Editor;
+            ScintillaControl ed = CommandDoc().Editor;
             string q = findPanel.Query;
             if (string.IsNullOrEmpty(q))
             {
@@ -762,7 +781,7 @@ namespace Notepad11
             if (!HaveActiveEditor()) return;
             string q = findPanel.Query;
             if (string.IsNullOrEmpty(q)) return;
-            ScintillaControl ed = active.Editor;
+            ScintillaControl ed = CommandDoc().Editor;
             int flags = FindFlags();
             int len = ed.Length;
             int selStart = ed.SelectionStart, selEnd = ed.SelectionEnd;
@@ -822,7 +841,7 @@ namespace Notepad11
         private static string ShortenQuery(string q)
         {
             if (q.Length <= 24) return q;
-            return q.Substring(0, 23) + "…";
+            return q.Substring(0, 23) + "â€¦";
         }
 
         private void SaveFindOptions()
@@ -1015,7 +1034,8 @@ namespace Notepad11
                 "File\r\n" +
                 "  Ctrl+N   New tab          Ctrl+Shift+N   New window\r\n" +
                 "  Ctrl+O   Open             Ctrl+S         Save\r\n" +
-                "  Ctrl+Shift+S   Save as    Ctrl+W / Ctrl+F4   Close tab\r\n\r\n" +
+                "  Ctrl+Shift+S   Save as    Ctrl+W / Ctrl+F4   Close tab\r\n" +
+                "  Ctrl+P   Print            Ctrl+Shift+F   Search in Files\r\n\r\n" +
                 "Editing\r\n" +
                 "  Ctrl+Z / Ctrl+Y   Undo / Redo      Ctrl+A / C / X / V   Select all / Copy / Cut / Paste\r\n" +
                 "  Ctrl+D   Duplicate line   Ctrl+Shift+D   Delete line\r\n" +
@@ -1029,19 +1049,19 @@ namespace Notepad11
                 "  Enter / Shift+Enter (in Find)   Next / previous    Esc   Close find\r\n" +
                 "  Ctrl+Alt+Enter (in Replace)   Replace all\r\n\r\n" +
                 "View & tabs\r\n" +
-                "  Ctrl+Plus / Ctrl+Minus / Ctrl+0   Zoom in / out / reset (also Ctrl+Mouse wheel)\r\n" +
+                "  Ctrl+Plus / Ctrl+Minus / Ctrl+0   Zoom in / out / reset (per tab; also Ctrl+Mouse wheel)\r\n" +
                 "  Ctrl+Tab / Ctrl+Shift+Tab   Next / previous tab\r\n" +
-                "  Alt+F / E / V / O / L / H   Open menus from the keyboard\r\n" +
+                "  Ctrl+\\   Toggle split view      Alt+F / E / V / O / L / H   Open menus\r\n" +
                 "  Ctrl+,   Settings";
-            MessageDialog.Info(this, palette, "Keyboard shortcuts — Notepad 11", text, 0, "Close");
+            MessageDialog.Info(this, palette, "Keyboard shortcuts â€” Notepad 11", text, 0, "Close");
         }
 
         private void ShowAbout()
         {
             string text =
                 "Notepad 11 for Windows\r\n" +
-                "A lightweight native tabbed text and code editor.\r\n\r\n" +
-                "Created by mk (mohith-krishnaa) — https://github.com/mohith-krishnaa\r\n\r\n" +
+                "A lightweight native tabbed text and code editor. Version 1.2.0.\r\n\r\n" +
+                "Created by mk (mohith-krishnaa) â€” https://github.com/mohith-krishnaa\r\n\r\n" +
                 "Editor engine: Scintilla 5.7 and Lexilla 5.7 (https://www.scintilla.org), BSD-style licence.\r\n" +
                 "Built with the .NET Framework 4 Windows Forms.\r\n\r\n" +
                 "Your settings and session are stored in:\r\n" +
@@ -1052,3 +1072,4 @@ namespace Notepad11
         }
     }
 }
+

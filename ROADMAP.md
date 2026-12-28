@@ -10,20 +10,17 @@ Created by mk ([mohith-krishnaa](https://github.com/mohith-krishnaa)).
 - **v1.1.0** (Dec 2026) — single-instance forwarding (second launch opens in the existing window; File → New window still separate) and a taskbar Jump List of recent files (populated for installed builds).
 - **CI** — GitHub Actions builds the exe + installer on every push and uploads artifacts.
 
-## Planned — last week of December 2026 (planning session)
+## Done in v1.2.0 (Dec 2026)
 
-Pick based on time and interest; suggested order:
+All nine planned features plus autosave and a UI/UX pass:
 
-1. **Quick-wins pack**
-   - Print (`Ctrl+P`) via Scintilla printing
-   - Bracket-match highlighting toggle
-   - Drag-and-drop files onto the window/tab strip
-   - Per-tab zoom memory
-   - Portable mode: if `settings.ini` sits next to the exe, use a local data folder instead of `%APPDATA%`
-2. **Split view** — two editors side by side (`Ctrl+\` to toggle), independent documents/scroll.
-3. **Search in Files** — search/replace across a folder with a results list; click to jump to the line.
-4. **Markdown preview pane** — side-by-side rendered preview for `.md` files.
-5. **Check for updates** — Help menu item that checks GitHub releases and notifies when a newer version exists.
+1. **Quick-wins pack** — Print (`Ctrl+P`), bracket-match highlighting, drag-and-drop files, per-tab zoom memory, portable mode (empty `portable` marker file beside the exe → `.notepad11-data` folder).
+2. **Split view** — two editors side by side (`Ctrl+\`), remembered splitter position and secondary file.
+3. **Search in Files** — `Ctrl+Shift+F` folder search with a results list; double-click jumps to the line.
+4. **Markdown preview pane** — live rendered preview for `.md` files (dependency-free renderer).
+5. **Check for updates** — Help menu + optional once-a-day startup check against GitHub Releases.
+6. **Auto-save** — named files write silently after edits (configurable delay); status-bar toggle.
+7. **UI/UX pass** — pane-aware shortcut routing, remembered splitter positions, autosave status segment, crash logging.
 
 ## Bigger / later candidates
 

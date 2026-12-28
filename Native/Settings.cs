@@ -20,8 +20,11 @@ namespace Notepad11
     /// <summary>All persisted user settings (settings.ini in %APPDATA%\Notepad11).</summary>
     public sealed class AppSettings
     {
-        // ---- file location
-        public static readonly string AppDataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Notepad11");
+        // ---- file location (portable mode: a "portable" marker file next to the exe switches data beside the exe)
+        public static readonly bool PortableMode = File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "portable"));
+        public static readonly string AppDataDir = PortableMode
+            ? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".notepad11-data")
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Notepad11");
         public static readonly string SettingsPath = Path.Combine(AppDataDir, "settings.ini");
         public static readonly string SessionPath = Path.Combine(AppDataDir, "session.dat");
 
@@ -45,6 +48,15 @@ namespace Notepad11
 
         // ---- behaviour
         public bool RestoreTabs = true;
+        public bool AutoSave = false;              // silently write named files 2s after edits (Untitled tabs still rely on session restore)
+        public int AutoSaveDelaySec = 2;
+        public bool BracketHighlight = true;
+        public bool CheckUpdatesOnStartup = true;
+        public string LastUpdateCheck = "";        // ISO date of last check (throttles startup checks to once a day)
+        public bool SplitView = false;             // secondary pane open
+        public bool PreviewPane = false;           // Markdown preview pane open
+        public int SplitterX = -1;                 // remembered splitter positions (-1 = default fraction)
+        public int PreviewWidth = -1;
         public bool RememberWindow = true;
         public int WindowX = -1, WindowY = -1, WindowW = 1100, WindowH = 720;
         public bool WindowMaximized = false;
@@ -70,6 +82,10 @@ namespace Notepad11
             if (Zoom < -10) Zoom = -10;
             if (Zoom > 30) Zoom = 30;
             if (DefaultEol < 0 || DefaultEol > 2) DefaultEol = 0;
+            if (AutoSaveDelaySec < 1) AutoSaveDelaySec = 1;
+            if (AutoSaveDelaySec > 60) AutoSaveDelaySec = 60;
+            if (SplitterX < -1) SplitterX = -1;
+            if (PreviewWidth < -1) PreviewWidth = -1;
             if (WindowW < 360) WindowW = 1100;
             if (WindowH < 240) WindowH = 720;
             if (string.IsNullOrEmpty(FontFamily)) FontFamily = Ui.PickMonoFont();
@@ -135,6 +151,15 @@ namespace Notepad11
                 case "autoclosebrackets": AutoCloseBrackets = Bool(val); break;
                 case "zoom": Zoom = Int(val, Zoom); break;
                 case "restoretabs": RestoreTabs = Bool(val); break;
+                case "autosave": AutoSave = Bool(val); break;
+                case "autosavedelaysec": AutoSaveDelaySec = Int(val, AutoSaveDelaySec); break;
+                case "brackethighlight": BracketHighlight = Bool(val); break;
+                case "checkupdatesonstartup": CheckUpdatesOnStartup = Bool(val); break;
+                case "lastupdatecheck": LastUpdateCheck = val; break;
+                case "splitview": SplitView = Bool(val); break;
+                case "previewpane": PreviewPane = Bool(val); break;
+                case "splitterx": SplitterX = Int(val, SplitterX); break;
+                case "previewwidth": PreviewWidth = Int(val, PreviewWidth); break;
                 case "rememberwindow": RememberWindow = Bool(val); break;
                 case "windowx": WindowX = Int(val, WindowX); break;
                 case "windowy": WindowY = Int(val, WindowY); break;
@@ -176,6 +201,15 @@ namespace Notepad11
                 sb.AppendLine("AutoCloseBrackets=" + (AutoCloseBrackets ? "1" : "0"));
                 sb.AppendLine("Zoom=" + Zoom);
                 sb.AppendLine("RestoreTabs=" + (RestoreTabs ? "1" : "0"));
+                sb.AppendLine("AutoSave=" + (AutoSave ? "1" : "0"));
+                sb.AppendLine("AutoSaveDelaySec=" + AutoSaveDelaySec);
+                sb.AppendLine("BracketHighlight=" + (BracketHighlight ? "1" : "0"));
+                sb.AppendLine("CheckUpdatesOnStartup=" + (CheckUpdatesOnStartup ? "1" : "0"));
+                sb.AppendLine("LastUpdateCheck=" + (LastUpdateCheck ?? ""));
+                sb.AppendLine("SplitView=" + (SplitView ? "1" : "0"));
+                sb.AppendLine("PreviewPane=" + (PreviewPane ? "1" : "0"));
+                sb.AppendLine("SplitterX=" + SplitterX);
+                sb.AppendLine("PreviewWidth=" + PreviewWidth);
                 sb.AppendLine("RememberWindow=" + (RememberWindow ? "1" : "0"));
                 sb.AppendLine("WindowX=" + WindowX);
                 sb.AppendLine("WindowY=" + WindowY);
@@ -260,13 +294,15 @@ namespace Notepad11
         public string LanguageId = "";
         public bool LanguageManual;
         public bool Dirty;
+        public string SecondaryPath = "";   // file shown in the split pane (v1.2; "" = none)
+        public int SecondaryCaret;
     }
 
     /// <summary>Binary session store: %APPDATA%\Notepad11\session.dat</summary>
     public static class SessionStore
     {
         private const uint Magic = 0x3131504E; // "NP11"
-        private const int Version = 1;
+        private const int Version = 2;         // v2 appends SecondaryPath/SecondaryCaret per tab; v1 files still load
 
         public static List<SessionTab> Load(out int activeIndex)
         {
@@ -298,6 +334,8 @@ namespace Notepad11
                         t.LanguageId = br.ReadString();
                         t.LanguageManual = br.ReadBoolean();
                         t.Dirty = br.ReadBoolean();
+                        if (ver >= 2 && fs.Position < fs.Length) t.SecondaryPath = br.ReadString();
+                        if (ver >= 2 && fs.Position < fs.Length) t.SecondaryCaret = br.ReadInt32();
                         list.Add(t);
                     }
                 }
@@ -333,6 +371,8 @@ namespace Notepad11
                         bw.Write(t.LanguageId ?? "");
                         bw.Write(t.LanguageManual);
                         bw.Write(t.Dirty);
+                        bw.Write(t.SecondaryPath ?? "");
+                        bw.Write(t.SecondaryCaret);
                     }
                     bw.Flush();
                     fs.Flush(true);

@@ -46,8 +46,17 @@ Keep `Scintilla.dll` and `Lexilla.dll` next to `Notepad11.exe` — the app needs
 - **Themes** — Light, Dark, or follow the Windows system setting (the title bar follows too). Editor font, size, tab size and window position are remembered.
 - **Session restore** — open tabs (including unsaved changes), caret positions and settings come back after a restart. Stored in `%APPDATA%\Notepad11\`.
 - **Single instance + taskbar Jump List** — launching Notepad 11 again (e.g. via "Open with" or the command line) opens files in the existing window instead of spawning a new one; **File → New window** still opens a separate window. Right-click the taskbar icon to jump straight back to recent files (populated when the app is installed).
-- **Zoom** — `Ctrl+Plus` / `Ctrl+Minus` / `Ctrl+0`, `Ctrl+Mouse wheel`, or the status-bar percentage.
-- **Status bar** — line/column, character, word and selection counts; clickable language, zoom, line-ending and encoding indicators.
+- **Zoom** — `Ctrl+Plus` / `Ctrl+Minus` / `Ctrl+0`, `Ctrl+Mouse wheel`, or the status-bar percentage. Zoom is remembered **per tab**.
+- **Status bar** — line/column, character, word and selection counts; clickable language, zoom, line-ending and encoding indicators, plus an AutoSave on/off toggle.
+- **Auto-save** (optional) — named files save automatically a few seconds after you stop typing (File menu / status bar / Settings). Untitled tabs are still protected by session restore.
+- **Split view** — `Ctrl+\` shows a second editor pane beside the first (remembered across restarts; File → Open in split pane picks what it shows).
+- **Markdown preview** — View → Markdown preview renders `.md` files live beside the editor.
+- **Search in Files** — `Ctrl+Shift+F` searches a folder tree and lists matches; double-click a result to jump to that line.
+- **Print** — `Ctrl+P` prints the current document with its syntax colours.
+- **Drag & drop** — drop files from Explorer onto the window to open them.
+- **Bracket matching** — the matching bracket highlights as you move the caret (View menu).
+- **Update checks** — Help → Check for updates (and optionally once a day on startup) compares against GitHub Releases.
+- **Portable mode** — drop an empty file named `portable` beside the exe and settings/session are stored in a `.notepad11-data` folder there instead of `%APPDATA%`.
 - Unsaved-changes prompts (Save / Don't save / Cancel), recent-files menu, toasts, and a first-run welcome tab.
 
 Lightweight by design: plain WinForms on the .NET Framework with two native DLLs — it launches instantly and runs comfortably on low-end hardware. Settings and session live in `%APPDATA%\Notepad11\` (`settings.ini`, `session.dat`).
@@ -61,7 +70,10 @@ Lightweight by design: plain WinForms on the .NET Framework with two native DLLs
 | `Ctrl+S` / `Ctrl+Shift+S` | Save / Save as |
 | `Ctrl+W` / `Ctrl+F4` | Close tab |
 | `Ctrl+Tab` / `Ctrl+Shift+Tab` | Next / previous tab |
+| `Ctrl+P` | Print |
 | `Ctrl+F` / `Ctrl+H` | Find / Find and replace |
+| `Ctrl+Shift+F` | Search in Files |
+| `Ctrl+\` | Toggle split view |
 | `F3` / `Shift+F3` | Next / previous match |
 | `Esc` | Close find panel / menu |
 | `Ctrl+G` | Go to line |

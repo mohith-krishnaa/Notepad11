@@ -110,6 +110,13 @@ namespace Notepad11
             try
             {
                 string msg = ex == null ? "Unknown error" : ex.Message;
+                try
+                {
+                    string log = Path.Combine(AppSettings.AppDataDir, "crash.log");
+                    Directory.CreateDirectory(AppSettings.AppDataDir);
+                    File.AppendAllText(log, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + ex + Environment.NewLine);
+                }
+                catch { }
                 MessageBox.Show("Notepad 11 encountered an unexpected error:\n\n" + msg, "Notepad 11", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             catch { }

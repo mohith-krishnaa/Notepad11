@@ -44,6 +44,10 @@ namespace Notepad11
         private readonly CheckBox cbRestore = new CheckBox();
         private readonly CheckBox cbRemember = new CheckBox();
         private readonly CheckBox cbStatusBar = new CheckBox();
+        private readonly CheckBox cbAutoSave = new CheckBox();
+        private readonly CheckBox cbBracket = new CheckBox();
+        private readonly CheckBox cbUpdates = new CheckBox();
+        private readonly NumericUpDown saveDelayNum = new NumericUpDown();
 
         private const string Caption = "Settings";
 
@@ -131,7 +135,23 @@ namespace Notepad11
             AddCheck(cbSpaces, "Insert spaces instead of tabs", col2, cy2, w - col2 - pad, p, settings.UseSpaces); cy2 += Ui.S(28);
             AddCheck(cbAutoIndent, "Auto-indent", col2, cy2, w - col2 - pad, p, settings.AutoIndent); cy2 += Ui.S(28);
             AddCheck(cbAutoClose, "Auto-close brackets and quotes", col2, cy2, w - col2 - pad, p, settings.AutoCloseBrackets); cy2 += Ui.S(28);
-            y = Math.Max(cy, cy2) + Ui.S(10);
+            AddCheck(cbBracket, "Highlight matching bracket", col2, cy2, w - col2 - pad, p, settings.BracketHighlight); cy2 += Ui.S(28);
+            y = Math.Max(cy, cy2); cy += Ui.S(28);
+
+            // autosave row (full width)
+            AddCheck(cbAutoSave, "Auto-save files with a name (Untitled tabs still rely on session restore)", pad, y, Ui.S(380), p, settings.AutoSave);
+            AddLabel("Save after (sec)", pad + Ui.S(396), y, Ui.S(92));
+            saveDelayNum.Minimum = 1; saveDelayNum.Maximum = 60;
+            saveDelayNum.Value = Math.Max(1, Math.Min(60, settings.AutoSaveDelaySec));
+            StyleNumeric(saveDelayNum, p);
+            saveDelayNum.SetBounds(pad + Ui.S(488), y, Ui.S(52), Ui.S(28));
+            Controls.Add(saveDelayNum);
+            y += Ui.S(38);
+
+            AddCheck(cbUpdates, "Check for updates on startup (once a day)", pad, y, Ui.S(380), p, settings.CheckUpdatesOnStartup);
+            y += Ui.S(28);
+
+            y += Ui.S(10);
 
             // ---------------- Startup
             y = AddHeader("Startup & session", pad, y, w);
@@ -256,6 +276,10 @@ namespace Notepad11
             cbRestore.Checked = d.RestoreTabs;
             cbRemember.Checked = d.RememberWindow;
             cbStatusBar.Checked = d.ShowStatusBar;
+            cbAutoSave.Checked = d.AutoSave;
+            saveDelayNum.Value = d.AutoSaveDelaySec;
+            cbBracket.Checked = d.BracketHighlight;
+            cbUpdates.Checked = d.CheckUpdatesOnStartup;
             eolBox.SelectedIndex = d.DefaultEol;
         }
 
@@ -276,6 +300,10 @@ namespace Notepad11
             s.AutoCloseBrackets = cbAutoClose.Checked;
             s.RestoreTabs = cbRestore.Checked;
             s.RememberWindow = cbRemember.Checked;
+            s.AutoSave = cbAutoSave.Checked;
+            s.AutoSaveDelaySec = (int)saveDelayNum.Value;
+            s.BracketHighlight = cbBracket.Checked;
+            s.CheckUpdatesOnStartup = cbUpdates.Checked;
             s.DefaultEol = Math.Max(0, Math.Min(2, eolBox.SelectedIndex));
             s.Normalize();
         }
